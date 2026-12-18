@@ -66,8 +66,10 @@ func drive(delta: float, throttle: float, steer: float) -> void:
 	velocity = forward * speed
 	velocity.y = -2.0 if is_on_floor() else velocity.y - 22.0 * delta
 	move_and_slide()
-	if get_slide_collision_count() > 0 and absf(speed) > 3.0:
-		speed *= 0.55 # scrape a wall: lose speed, never wedge
+	for i in get_slide_collision_count():
+		if absf(get_slide_collision(i).get_normal().y) < 0.5 and absf(speed) > 3.0:
+			speed *= 0.55 # scrape a wall: lose speed, never wedge
+			break
 	for pivot in _front_pivots:
 		pivot.rotation.y = -steer * 0.45
 	for wheel in _wheels:

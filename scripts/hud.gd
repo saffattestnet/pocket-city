@@ -34,9 +34,8 @@ func _ready() -> void:
 	_timer = _label(Vector2(16, 48), 24)
 	_state = _label(Vector2(16, 80), 22)
 	_result = _label(Vector2(0, 150), 40)
-	_result.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_result.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	_result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_result.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	minimap = Minimap.new()
 	minimap.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	minimap.position = Vector2(-186, 16)

@@ -67,7 +67,7 @@ func _ready() -> void:
 	hud.pause_toggled.connect(func(p: bool) -> void: paused_game = p)
 	if _demo:
 		DirAccess.make_dir_recursive_absolute("user://frames")
-		Engine.time_scale = 2.2
+		Engine.time_scale = 0.55
 
 func _spawn_npcs() -> void:
 	var ped_colors := [Color(0.3, 0.7, 0.9), Color(0.9, 0.4, 0.6), Color(0.4, 0.85, 0.45),
@@ -107,12 +107,16 @@ func _toggle_car() -> void:
 		driving = false
 		player.active = true
 		player.visible = true
+		player.collision_layer = 1
+		player.collision_mask = 1
 		player.global_position = car.global_position + car.global_transform.basis.x * 2.2 + Vector3(0, 0.2, 0)
 		car.speed = 0.0
 	elif player.global_position.distance_to(car.global_position) < 4.0:
 		driving = true
 		player.active = false
 		player.visible = false
+		player.collision_layer = 0
+		player.collision_mask = 0
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenDrag:
@@ -218,16 +222,16 @@ func _demo_input(delta: float) -> Vector2:
 			return Vector2(_demo_steer, 0)
 		_:
 			_demo_throttle = -1.0 if car.speed > 0.5 else 0.0
-			if _demo_time > 150.0 or (mission.state == Mission.State.DONE and car.speed == 0.0 and _demo_time > 40.0):
+			if _demo_time > 150.0 or (mission.state == Mission.State.DONE and car.speed == 0.0 and _demo_time > 18.0):
 				print("DEMO_DONE fps_avg=", _fps_count / maxf(_fps_accum, 0.001), " frames=", _frame)
 				get_tree().quit()
 			return Vector2.ZERO
 
 func _capture_frame() -> void:
 	_frame += 1
-	if _frame % 3 == 0: # capture every 3rd physics frame (~20 fps video)
+	if _frame % 2 == 0: # capture every 2nd physics frame
 		var img := get_viewport().get_texture().get_image()
-		img.save_png("user://frames/frame_%05d.png" % (_frame / 3))
+		img.save_png("user://frames/frame_%05d.png" % (_frame / 2))
 
 func _update_camera(delta: float) -> void:
 	var target := (car.global_position + Vector3(0, 1.6, 0)) if driving else (player.global_position + Vector3(0, 1.9, 0))
